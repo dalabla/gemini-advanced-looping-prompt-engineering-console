@@ -3,30 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Looping Prompt Engineering Console</title>
+    <title>Nano Banana Pro - Advanced Prompt Engineering Console</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #111827;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f0f23 100%);
             color: #d1d5db;
+            min-height: 100vh;
+        }
+        .banana-gradient {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+        }
+        .banana-text {
+            background: linear-gradient(135deg, #fbbf24 0%, #fcd34d 50%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
         .console-container {
             display: grid;
             grid-template-columns: 1fr;
             gap: 1rem;
-            height: calc(100vh - 4rem);
+            min-height: calc(100vh - 8rem);
         }
-        @media (min-width: 1024px) {
+        @media (min-width: 1280px) {
             .console-container {
-                grid-template-columns: 2.2fr 1fr;
+                grid-template-columns: 2.5fr 1fr;
             }
         }
         .glass-pane {
-            background: rgba(31, 41, 55, 0.5);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(31, 41, 55, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        .glass-pane-dark {
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.15);
             border-radius: 0.75rem;
         }
         .btn {
@@ -34,162 +51,672 @@
             align-items: center;
             justify-content: center;
             padding: 0.5rem 1rem;
-            border-radius: 0.375rem;
-            font-weight: 500;
-            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
             cursor: pointer;
         }
-        .btn-primary { background-color: #4f46e5; color: white; }
-        .btn-primary:hover:not(:disabled) { background-color: #4338ca; }
-        .btn-primary:disabled { background-color: #3730a3; cursor: not-allowed; opacity: 0.7; }
-        .btn-secondary { background-color: #4b5563; color: white; }
-        .btn-secondary:hover:not(:disabled) { background-color: #374151; }
-        .btn-secondary:disabled { background-color: #374151; cursor: not-allowed; opacity: 0.6; }
-        .btn-icon { background-color: #374151; color: #d1d5db; padding: 0.4rem; }
+        .btn-banana {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #1a1a2e;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.3);
+        }
+        .btn-banana:hover:not(:disabled) {
+            background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.4);
+        }
+        .btn-banana:disabled {
+            background: #78716c;
+            cursor: not-allowed;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+        .btn-secondary { background-color: #374151; color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+        .btn-secondary:hover:not(:disabled) { background-color: #4b5563; border-color: rgba(251, 191, 36, 0.5); }
+        .btn-secondary:disabled { background-color: #1f2937; cursor: not-allowed; opacity: 0.5; }
+        .btn-icon { background-color: #374151; color: #fbbf24; padding: 0.4rem; border-radius: 0.375rem; }
         .btn-icon:hover { background-color: #4b5563; }
+        .btn-sm { padding: 0.25rem 0.75rem; font-size: 0.75rem; }
         .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #4f46e5;
+            border: 3px solid rgba(251, 191, 36, 0.2);
+            border-top: 3px solid #fbbf24;
             border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            animation: spin 1s linear infinite;
+            width: 20px;
+            height: 20px;
+            animation: spin 0.8s linear infinite;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #1f2937; }
-        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
-        /* For details/summary marker */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(251, 191, 36, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
+        }
+        .running { animation: pulse-glow 2s ease-in-out infinite; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1f2937; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: #fbbf24; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
         details > summary { list-style: none; }
         details > summary::-webkit-details-marker { display: none; }
         details[open] summary .arrow { transform: rotate(90deg); }
         .arrow { transition: transform 0.2s; }
         .slider-label { display: flex; justify-content: space-between; font-size: 0.875rem; color: #9ca3af; }
+        input[type="range"] {
+            -webkit-appearance: none;
+            height: 6px;
+            background: #374151;
+            border-radius: 3px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #fbbf24;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(251, 191, 36, 0.4);
+        }
+        .input-field {
+            background-color: rgba(17, 24, 39, 0.8);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 0.5rem;
+            padding: 0.625rem;
+            font-size: 0.875rem;
+            color: #e5e7eb;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2);
+        }
+        .input-field::placeholder { color: #6b7280; }
+        .technique-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-cot { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-react { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-tot { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+        .badge-few-shot { background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #9ca3af;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { color: #fbbf24; }
+        .tab-btn.active { color: #fbbf24; border-bottom-color: #fbbf24; }
+        .example-card {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(251, 191, 36, 0.15);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: #374151;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .toggle-switch.active { background: #fbbf24; }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+        .toggle-switch.active::after { transform: translateX(20px); }
     </style>
 </head>
 <body class="p-4 sm:p-6">
-    <div class="max-w-7xl mx-auto">
+    <div class="max-w-[1600px] mx-auto">
+        <!-- Header -->
         <header class="mb-6 text-center">
-            <h1 class="text-3xl sm:text-4xl font-bold text-white">Advanced Prompt Engineering Console</h1>
-            <p class="text-gray-400 mt-2">Iteratively refine prompts with granular control over models and parameters.</p>
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <div class="w-12 h-12 banana-gradient rounded-xl flex items-center justify-center shadow-lg">
+                    <svg class="w-7 h-7 text-gray-900" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                    </svg>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-bold">
+                    <span class="text-white">Nano</span>
+                    <span class="banana-text">Banana Pro</span>
+                </h1>
+            </div>
+            <p class="text-gray-400 text-sm sm:text-base">Advanced Prompt Engineering Console with Chain-of-Thought, ReAct, Few-Shot & More</p>
         </header>
 
         <div class="console-container">
             <!-- Left Panel: Configuration and Logs -->
-            <div class="glass-pane p-6 flex flex-col">
-                <h2 class="text-xl font-semibold text-white mb-4">Configuration</h2>
-                
-                <div class="mb-4">
-                    <label for="api-key" class="block text-sm font-medium text-red-400 mb-1">Gemini API Key (Required)</label>
-                    <input type="password" id="api-key" placeholder="Enter your Gemini API Key here" class="w-full bg-gray-900 border border-gray-600 rounded-md p-2 text-sm focus:ring-red-500 focus:border-red-500">
-                    <p class="text-xs text-gray-500 mt-1">
-                        Get your free key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-indigo-400 hover:underline">Google AI Studio</a>.
+            <div class="glass-pane p-5 flex flex-col">
+                <!-- API Key Section -->
+                <div class="mb-5 p-4 glass-pane-dark">
+                    <div class="flex items-center gap-2 mb-2">
+                        <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd"/></svg>
+                        <label for="api-key" class="text-sm font-semibold text-yellow-400">Gemini API Key</label>
+                    </div>
+                    <input type="password" id="api-key" placeholder="Enter your Gemini API Key" class="input-field w-full">
+                    <p class="text-xs text-gray-500 mt-2">
+                        Get your free key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-yellow-500 hover:text-yellow-400 underline">Google AI Studio</a>
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label for="initial-prompt" class="block text-sm font-medium text-gray-300 mb-1">1. Initial Prompt</label>
-                        <textarea id="initial-prompt" rows="4" class="w-full bg-gray-900 border border-gray-600 rounded-md p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">Generate three taglines for a new brand of sparkling water.</textarea>
+                <!-- Tabs Navigation -->
+                <div class="flex border-b border-gray-700 mb-4">
+                    <button class="tab-btn active" data-tab="prompt">Prompt</button>
+                    <button class="tab-btn" data-tab="techniques">Techniques</button>
+                    <button class="tab-btn" data-tab="examples">Few-Shot</button>
+                    <button class="tab-btn" data-tab="settings">Settings</button>
+                </div>
+
+                <!-- Tab Content: Prompt -->
+                <div id="tab-prompt" class="tab-content flex-grow flex flex-col">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="system-prompt" class="block text-sm font-medium text-gray-300 mb-1">
+                                System Instruction / Role
+                                <span class="text-xs text-gray-500 ml-1">(Define expertise & persona)</span>
+                            </label>
+                            <textarea id="system-prompt" rows="3" class="input-field w-full" placeholder="You are an expert [role] specializing in [domain]. Provide [style] responses with [constraints].">You are a world-class prompt engineering expert. Analyze responses critically and suggest specific improvements.</textarea>
+                        </div>
+                        <div>
+                            <label for="goal" class="block text-sm font-medium text-gray-300 mb-1">
+                                Ultimate Goal
+                                <span class="text-xs text-gray-500 ml-1">(What success looks like)</span>
+                            </label>
+                            <textarea id="goal" rows="3" class="input-field w-full" placeholder="Describe the ideal outcome...">Generate creative, memorable taglines that are under 10 words, emphasize natural/healthy aspects, and appeal to millennials.</textarea>
+                        </div>
                     </div>
-                    <div>
-                        <label for="goal" class="block text-sm font-medium text-gray-300 mb-1">2. Ultimate Goal</label>
-                        <textarea id="goal" rows="4" class="w-full bg-gray-900 border border-gray-600 rounded-md p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">The taglines should be catchy, under 10 words, and emphasize the natural, healthy aspects of the drink, appealing to a millennial audience.</textarea>
+
+                    <div class="mb-4">
+                        <label for="initial-prompt" class="block text-sm font-medium text-gray-300 mb-1">
+                            Initial Prompt
+                            <span class="text-xs text-gray-500 ml-1">(Your starting prompt to iterate on)</span>
+                        </label>
+                        <textarea id="initial-prompt" rows="4" class="input-field w-full" placeholder="Write your initial prompt here...">Create three taglines for a new brand of sparkling water called "PureSpring".</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="context" class="block text-sm font-medium text-gray-300 mb-1">
+                            Context
+                            <span class="text-xs text-gray-500 ml-1">(Background information - placed first per Google's best practices)</span>
+                        </label>
+                        <textarea id="context" rows="3" class="input-field w-full" placeholder="Add any relevant context, documents, or background information..."></textarea>
+                    </div>
+
+                    <!-- Active Techniques Display -->
+                    <div id="active-techniques" class="flex flex-wrap gap-2 mb-4">
+                        <!-- Populated dynamically -->
                     </div>
                 </div>
-                
-                <details class="bg-gray-900/50 rounded-lg mb-4">
-                    <summary class="p-3 cursor-pointer flex justify-between items-center">
-                        <span class="font-semibold text-white">Advanced Settings</span>
-                        <svg class="arrow w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </summary>
-                    <div class="p-4 border-t border-gray-700 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-                        <div class="col-span-1 md:col-span-2">
-                            <label for="model-select" class="block text-sm font-medium text-gray-300 mb-1">Model</label>
-                            <div class="flex items-center space-x-2">
-                                <select id="model-select" class="flex-grow w-full bg-gray-800 border border-gray-600 rounded-md p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">
-                                    <optgroup label="Latest Models (2.5 Series)">
-                                        <option value="gemini-2.5-pro" selected>Gemini 2.5 Pro</option>
-                                        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-                                    </optgroup>
-                                     <optgroup label="Legacy Models">
-                                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
-                                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
-                                        <option value="gemini-1.0-pro">Gemini 1.0 Pro</option>
-                                    </optgroup>
-                                </select>
-                                <button id="test-connection-btn" class="btn btn-secondary px-3" title="Test API connection for selected model">Test</button>
+
+                <!-- Tab Content: Techniques -->
+                <div id="tab-techniques" class="tab-content hidden flex-grow">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Chain of Thought -->
+                        <div class="glass-pane-dark p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="technique-badge badge-cot">CoT</span>
+                                    <span class="font-medium text-white">Chain of Thought</span>
+                                </div>
+                                <div id="toggle-cot" class="toggle-switch" data-technique="cot"></div>
+                            </div>
+                            <p class="text-xs text-gray-400 mb-3">Enable step-by-step reasoning for complex tasks. The model will show its thought process before answering.</p>
+                            <div class="text-xs text-gray-500">
+                                <strong>Best for:</strong> Math, logic, analysis, planning
                             </div>
                         </div>
+
+                        <!-- ReAct -->
+                        <div class="glass-pane-dark p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="technique-badge badge-react">ReAct</span>
+                                    <span class="font-medium text-white">Reason + Act</span>
+                                </div>
+                                <div id="toggle-react" class="toggle-switch" data-technique="react"></div>
+                            </div>
+                            <p class="text-xs text-gray-400 mb-3">Combines reasoning with action planning. Model thinks, then determines what action to take.</p>
+                            <div class="text-xs text-gray-500">
+                                <strong>Best for:</strong> Multi-step tasks, research, agent-like workflows
+                            </div>
+                        </div>
+
+                        <!-- Tree of Thought -->
+                        <div class="glass-pane-dark p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <span class="technique-badge badge-tot">ToT</span>
+                                    <span class="font-medium text-white">Tree of Thought</span>
+                                </div>
+                                <div id="toggle-tot" class="toggle-switch" data-technique="tot"></div>
+                            </div>
+                            <p class="text-xs text-gray-400 mb-3">Explores multiple reasoning branches before converging. Better for problems with multiple valid approaches.</p>
+                            <div class="text-xs text-gray-500">
+                                <strong>Best for:</strong> Creative problems, design, strategic planning
+                            </div>
+                        </div>
+
+                        <!-- Be Concise -->
+                        <div class="glass-pane-dark p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+                                    <span class="font-medium text-white">Be Concise</span>
+                                </div>
+                                <div id="toggle-concise" class="toggle-switch active" data-technique="concise"></div>
+                            </div>
+                            <p class="text-xs text-gray-400 mb-3">Adds "Be concise" instruction to reduce verbosity. Google recommends this for focused outputs.</p>
+                            <div class="text-xs text-gray-500">
+                                <strong>Best for:</strong> Code generation, direct answers
+                            </div>
+                        </div>
+
+                        <!-- Output Format -->
+                        <div class="glass-pane-dark p-4 md:col-span-2">
+                            <div class="flex items-center gap-2 mb-3">
+                                <svg class="w-4 h-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h6a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+                                <span class="font-medium text-white">Output Format</span>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="output-format" value="default" checked class="text-yellow-500">
+                                    <span class="text-sm text-gray-300">Default</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="output-format" value="json" class="text-yellow-500">
+                                    <span class="text-sm text-gray-300">JSON</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="output-format" value="markdown" class="text-yellow-500">
+                                    <span class="text-sm text-gray-300">Markdown</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="output-format" value="bullets" class="text-yellow-500">
+                                    <span class="text-sm text-gray-300">Bullet Points</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="radio" name="output-format" value="numbered" class="text-yellow-500">
+                                    <span class="text-sm text-gray-300">Numbered List</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: Few-Shot Examples -->
+                <div id="tab-examples" class="tab-content hidden flex-grow">
+                    <div class="flex items-center justify-between mb-4">
                         <div>
-                            <label for="iterations" class="block text-sm font-medium text-gray-300 mb-1">Iterations</label>
-                            <input type="number" id="iterations" value="3" min="1" max="10" class="w-full bg-gray-800 border border-gray-600 rounded-md p-2 text-sm">
+                            <h3 class="font-medium text-white flex items-center gap-2">
+                                <span class="technique-badge badge-few-shot">Few-Shot</span>
+                                Example Pairs
+                            </h3>
+                            <p class="text-xs text-gray-500 mt-1">Add input/output examples to guide the model. Google recommends 2-5 examples.</p>
                         </div>
-                        <div>
-                            <label for="max-tokens" class="block text-sm font-medium text-gray-300 mb-1">Max Output Tokens</label>
-                            <input type="number" id="max-tokens" placeholder="e.g., 2048" class="w-full bg-gray-800 border border-gray-600 rounded-md p-2 text-sm">
+                        <button id="add-example-btn" class="btn btn-secondary btn-sm">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                            Add Example
+                        </button>
+                    </div>
+                    <div id="examples-container" class="space-y-3 overflow-y-auto max-h-[400px]">
+                        <!-- Examples added dynamically -->
+                    </div>
+                    <p id="no-examples-msg" class="text-center text-gray-500 py-8">No examples added yet. Click "Add Example" to create few-shot examples.</p>
+                </div>
+
+                <!-- Tab Content: Settings -->
+                <div id="tab-settings" class="tab-content hidden flex-grow">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-pane-dark p-4">
+                            <label for="model-select" class="block text-sm font-medium text-gray-300 mb-2">Model</label>
+                            <select id="model-select" class="input-field w-full">
+                                <optgroup label="Latest (2.5 Series)">
+                                    <option value="gemini-2.5-pro" selected>Gemini 2.5 Pro</option>
+                                    <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                                </optgroup>
+                                <optgroup label="Stable (2.0 Series)">
+                                    <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+                                </optgroup>
+                                <optgroup label="Legacy">
+                                    <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                                    <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                                </optgroup>
+                            </select>
+                            <button id="test-connection-btn" class="btn btn-secondary btn-sm w-full mt-2">Test Connection</button>
                         </div>
-                         <div class="col-span-1 md:col-span-2">
-                             <div class="slider-label"><label for="temperature">Temperature (Creativity)</label><span id="temperature-value">0.9</span></div>
-                             <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.9" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
+
+                        <div class="glass-pane-dark p-4">
+                            <label for="iterations" class="block text-sm font-medium text-gray-300 mb-2">Iterations</label>
+                            <input type="number" id="iterations" value="3" min="1" max="10" class="input-field w-full">
+                            <p class="text-xs text-gray-500 mt-1">Number of refinement loops (1-10)</p>
                         </div>
+
+                        <div class="glass-pane-dark p-4">
+                            <div class="slider-label mb-2">
+                                <label for="temperature">Temperature</label>
+                                <span id="temperature-value" class="text-yellow-400 font-mono">1.0</span>
+                            </div>
+                            <input type="range" id="temperature" min="0" max="2" step="0.1" value="1.0" class="w-full">
+                            <p class="text-xs text-gray-500 mt-2">Google recommends 1.0 for Gemini 2.5. Lower values may cause looping.</p>
+                        </div>
+
+                        <div class="glass-pane-dark p-4">
+                            <label for="max-tokens" class="block text-sm font-medium text-gray-300 mb-2">Max Output Tokens</label>
+                            <input type="number" id="max-tokens" placeholder="Default (no limit)" class="input-field w-full">
+                            <p class="text-xs text-gray-500 mt-1">Leave empty for model default</p>
+                        </div>
+
+                        <div class="glass-pane-dark p-4 md:col-span-2">
+                            <label for="prompt-structure" class="block text-sm font-medium text-gray-300 mb-2">Prompt Structure</label>
+                            <select id="prompt-structure" class="input-field w-full">
+                                <option value="context-first" selected>Context → Examples → Instruction (Recommended)</option>
+                                <option value="instruction-first">Instruction → Context → Examples</option>
+                                <option value="examples-first">Examples → Context → Instruction</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Google recommends placing context first for large documents.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="flex items-center gap-4 mt-4 pt-4 border-t border-gray-700">
+                    <button id="start-btn" class="btn btn-banana px-6">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                        Start Loop
+                    </button>
+                    <button id="stop-btn" class="btn btn-secondary px-6" disabled>
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd"/></svg>
+                        Stop
+                    </button>
+                    <div id="status" class="flex items-center gap-2 text-sm">
+                        <div id="loader" class="loader hidden"></div>
+                        <span id="status-text" class="text-gray-400">Ready</span>
+                    </div>
+                </div>
+
+                <!-- Iteration Log -->
+                <div class="mt-4 pt-4 border-t border-gray-700 flex-grow flex flex-col min-h-0">
+                    <h2 class="text-lg font-semibold text-white mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd"/></svg>
+                        Iteration Log
+                    </h2>
+                    <div id="log-container" class="flex-grow overflow-y-auto pr-2 space-y-3"></div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Best Response -->
+            <div class="glass-pane p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        Best Response
+                    </h2>
+                    <div id="final-response-actions" class="hidden flex gap-2"></div>
+                </div>
+                <div id="final-response-container" class="flex-grow glass-pane-dark p-4 overflow-y-auto">
+                    <p class="text-gray-500 text-center py-8">The synthesized best response will appear here after the loop completes.</p>
+                </div>
+
+                <!-- Best Practices Reference -->
+                <details class="mt-4 glass-pane-dark">
+                    <summary class="p-3 cursor-pointer flex justify-between items-center text-sm">
+                        <span class="font-medium text-yellow-400">Quick Reference: Prompting Best Practices</span>
+                        <svg class="arrow w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </summary>
+                    <div class="p-3 border-t border-gray-700 text-xs text-gray-400 space-y-2">
+                        <p><strong class="text-yellow-500">Be specific:</strong> Average effective prompts are ~21 words. Include context and clear goals.</p>
+                        <p><strong class="text-yellow-500">Use structure:</strong> XML tags or markdown headings help organize complex prompts.</p>
+                        <p><strong class="text-yellow-500">Few-shot examples:</strong> 2-5 examples usually work best. Show patterns, not anti-patterns.</p>
+                        <p><strong class="text-yellow-500">Temperature 1.0:</strong> Google recommends keeping at 1.0 for Gemini 2.5 models.</p>
+                        <p><strong class="text-yellow-500">Context first:</strong> For large documents, place context before instructions.</p>
+                        <p><strong class="text-yellow-500">Iterate:</strong> Prompting is iterative—refine based on outputs.</p>
                     </div>
                 </details>
-
-                 <div class="flex items-center space-x-4 mb-6">
-                    <button id="start-btn" class="btn btn-primary w-28">Start Loop</button>
-                    <button id="stop-btn" class="btn btn-secondary w-28" disabled>Stop</button>
-                    <div id="status" class="flex items-center space-x-2 text-sm">
-                         <div id="loader" class="loader hidden"></div>
-                         <span id="status-text" class="text-gray-400">Ready. Enter API Key to begin.</span>
-                    </div>
-                </div>
-                
-                <h2 class="text-xl font-semibold text-white mb-4 border-t border-gray-700 pt-4">Iteration Log</h2>
-                <div id="log-container" class="flex-grow overflow-y-auto pr-2 space-y-4"></div>
-            </div>
-
-            <!-- Right Panel: Final Best Response -->
-            <div class="glass-pane p-6 flex flex-col">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-semibold text-white">Best Response</h2>
-                    <div id="final-response-actions" class="hidden space-x-2"></div>
-                </div>
-                <div id="final-response-container" class="flex-grow bg-gray-900 rounded-md p-4 overflow-y-auto">
-                    <p class="text-gray-500">The best synthesized response will appear here.</p>
-                </div>
             </div>
         </div>
+
+        <!-- Footer -->
+        <footer class="mt-6 text-center text-xs text-gray-600">
+            <p>Nano Banana Pro Console • Powered by Google Gemini API • Built with best practices from
+                <a href="https://ai.google.dev/gemini-api/docs/prompting-strategies" target="_blank" class="text-yellow-600 hover:text-yellow-500">Google AI</a>
+            </p>
+        </footer>
     </div>
 
     <script>
+        // ============================================
         // DOM Elements
+        // ============================================
         const apiKeyEl = document.getElementById('api-key');
         const startBtn = document.getElementById('start-btn');
         const stopBtn = document.getElementById('stop-btn');
         const testConnectionBtn = document.getElementById('test-connection-btn');
+        const systemPromptEl = document.getElementById('system-prompt');
         const initialPromptEl = document.getElementById('initial-prompt');
         const goalEl = document.getElementById('goal');
+        const contextEl = document.getElementById('context');
         const iterationsEl = document.getElementById('iterations');
         const modelSelect = document.getElementById('model-select');
         const temperatureSlider = document.getElementById('temperature');
         const temperatureValue = document.getElementById('temperature-value');
         const maxTokensEl = document.getElementById('max-tokens');
+        const promptStructureEl = document.getElementById('prompt-structure');
         const logContainer = document.getElementById('log-container');
         const finalResponseContainer = document.getElementById('final-response-container');
         const finalResponseActions = document.getElementById('final-response-actions');
         const statusText = document.getElementById('status-text');
         const loader = document.getElementById('loader');
+        const activeTechniquesEl = document.getElementById('active-techniques');
+        const examplesContainer = document.getElementById('examples-container');
+        const noExamplesMsg = document.getElementById('no-examples-msg');
+        const addExampleBtn = document.getElementById('add-example-btn');
 
+        // ============================================
+        // State
+        // ============================================
         let isRunning = false;
         let shouldStop = false;
+        let fewShotExamples = [];
+        let techniques = {
+            cot: false,
+            react: false,
+            tot: false,
+            concise: true
+        };
 
-        const copyIcon = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M7 3a1 1 0 011-1h8a1 1 0 011 1v8a1 1 0 01-1 1h-1v1a1 1 0 102 0V3a3 3 0 00-3-3H8a3 3 0 00-3 3v8a3 3 0 003 3h1v-1a1 1 0 10-2 0v1a1 1 0 102 0v-1a1 1 0 011-1h1V3zM3 8a1 1 0 011-1h8a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8z"/></svg>`;
+        // ============================================
+        // Icons
+        // ============================================
+        const copyIcon = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>`;
         const downloadIcon = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`;
-        
-        // --- API Communication ---
+        const deleteIcon = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`;
+
+        // ============================================
+        // Tab Navigation
+        // ============================================
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+                btn.classList.add('active');
+                document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+            });
+        });
+
+        // ============================================
+        // Technique Toggles
+        // ============================================
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                const technique = toggle.dataset.technique;
+                techniques[technique] = !techniques[technique];
+                toggle.classList.toggle('active', techniques[technique]);
+                updateActiveTechniques();
+            });
+        });
+
+        function updateActiveTechniques() {
+            const badges = [];
+            if (techniques.cot) badges.push('<span class="technique-badge badge-cot">Chain of Thought</span>');
+            if (techniques.react) badges.push('<span class="technique-badge badge-react">ReAct</span>');
+            if (techniques.tot) badges.push('<span class="technique-badge badge-tot">Tree of Thought</span>');
+            if (techniques.concise) badges.push('<span class="technique-badge" style="background:rgba(156,163,175,0.2);color:#9ca3af;border:1px solid rgba(156,163,175,0.3);">Concise</span>');
+            if (fewShotExamples.length > 0) badges.push(`<span class="technique-badge badge-few-shot">${fewShotExamples.length} Examples</span>`);
+
+            activeTechniquesEl.innerHTML = badges.length > 0
+                ? badges.join('')
+                : '<span class="text-xs text-gray-500">No techniques enabled. Go to Techniques tab to enable.</span>';
+        }
+
+        // ============================================
+        // Few-Shot Examples Management
+        // ============================================
+        addExampleBtn.addEventListener('click', addExample);
+
+        function addExample() {
+            const id = Date.now();
+            fewShotExamples.push({ id, input: '', output: '' });
+            renderExamples();
+            updateActiveTechniques();
+        }
+
+        function removeExample(id) {
+            fewShotExamples = fewShotExamples.filter(ex => ex.id !== id);
+            renderExamples();
+            updateActiveTechniques();
+        }
+
+        function updateExample(id, field, value) {
+            const example = fewShotExamples.find(ex => ex.id === id);
+            if (example) example[field] = value;
+        }
+
+        function renderExamples() {
+            noExamplesMsg.classList.toggle('hidden', fewShotExamples.length > 0);
+            examplesContainer.innerHTML = fewShotExamples.map((ex, idx) => `
+                <div class="example-card" data-id="${ex.id}">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-yellow-400">Example ${idx + 1}</span>
+                        <button class="btn-icon p-1 hover:bg-red-900/50 hover:text-red-400" onclick="removeExample(${ex.id})" title="Remove example">
+                            ${deleteIcon}
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <div>
+                            <label class="text-xs text-gray-500">Input:</label>
+                            <textarea class="input-field w-full text-xs" rows="2" placeholder="Example input..."
+                                onchange="updateExample(${ex.id}, 'input', this.value)">${ex.input}</textarea>
+                        </div>
+                        <div>
+                            <label class="text-xs text-gray-500">Expected Output:</label>
+                            <textarea class="input-field w-full text-xs" rows="2" placeholder="Expected output..."
+                                onchange="updateExample(${ex.id}, 'output', this.value)">${ex.output}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // Prompt Building
+        // ============================================
+        function buildSystemPrompt() {
+            let system = systemPromptEl.value.trim();
+
+            // Add technique instructions
+            if (techniques.cot) {
+                system += '\n\nIMPORTANT: Use chain-of-thought reasoning. Before providing your answer, think through the problem step-by-step. Show your reasoning process clearly, then provide your final answer.';
+            }
+            if (techniques.react) {
+                system += '\n\nIMPORTANT: Use ReAct (Reason + Act) format. For each step: 1) THOUGHT: Analyze what you know and what you need to figure out. 2) ACTION: Determine what action to take. 3) OBSERVATION: Note the result. Repeat until you reach the final answer.';
+            }
+            if (techniques.tot) {
+                system += '\n\nIMPORTANT: Use Tree-of-Thought reasoning. Consider multiple possible approaches to this problem. For each approach, explore the reasoning path, evaluate its merits and drawbacks, then select the best path to your final answer.';
+            }
+            if (techniques.concise) {
+                system += '\n\nBe concise and direct in your response.';
+            }
+
+            // Add output format instruction
+            const format = document.querySelector('input[name="output-format"]:checked').value;
+            if (format === 'json') {
+                system += '\n\nRespond in valid JSON format.';
+            } else if (format === 'markdown') {
+                system += '\n\nFormat your response using Markdown with appropriate headers, lists, and emphasis.';
+            } else if (format === 'bullets') {
+                system += '\n\nFormat your response as bullet points.';
+            } else if (format === 'numbered') {
+                system += '\n\nFormat your response as a numbered list.';
+            }
+
+            return system;
+        }
+
+        function buildFullPrompt(userPrompt) {
+            const structure = promptStructureEl.value;
+            const context = contextEl.value.trim();
+            const examples = fewShotExamples.filter(ex => ex.input && ex.output);
+
+            let parts = [];
+
+            // Build examples string
+            let examplesStr = '';
+            if (examples.length > 0) {
+                examplesStr = '<examples>\n' + examples.map((ex, i) =>
+                    `<example${i + 1}>\nInput: ${ex.input}\nOutput: ${ex.output}\n</example${i + 1}>`
+                ).join('\n') + '\n</examples>';
+            }
+
+            // Build context string
+            let contextStr = context ? `<context>\n${context}\n</context>` : '';
+
+            // Build instruction string
+            let instructionStr = `<task>\n${userPrompt}\n</task>`;
+
+            // Arrange according to selected structure
+            switch (structure) {
+                case 'context-first':
+                    if (contextStr) parts.push(contextStr);
+                    if (examplesStr) parts.push(examplesStr);
+                    parts.push(instructionStr);
+                    break;
+                case 'instruction-first':
+                    parts.push(instructionStr);
+                    if (contextStr) parts.push(contextStr);
+                    if (examplesStr) parts.push(examplesStr);
+                    break;
+                case 'examples-first':
+                    if (examplesStr) parts.push(examplesStr);
+                    if (contextStr) parts.push(contextStr);
+                    parts.push(instructionStr);
+                    break;
+            }
+
+            return parts.join('\n\n');
+        }
+
+        // ============================================
+        // API Communication
+        // ============================================
         async function callGeminiAPI(apiKey, prompt, systemPrompt = null, isTest = false) {
             const selectedModel = modelSelect.value;
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
@@ -218,18 +745,18 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: payloadString
                 });
-                
+
                 const result = await response.json();
 
                 if (!response.ok) {
                     const errorMsg = result?.error?.message || `API failed with status: ${response.status}`;
                     throw new Error(errorMsg);
                 }
-                
+
                 const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                
+
                 if (!text) {
-                    console.error("Invalid API response structure:", JSON.stringify(result, null, 2));
+                    console.error("Invalid API response:", JSON.stringify(result, null, 2));
                     throw new Error("Received an empty or invalid response from the API.");
                 }
                 return { text, payloadString };
@@ -238,17 +765,19 @@
                 return { error: error.message, payloadString };
             }
         }
-        
-        // --- Core Logic ---
+
+        // ============================================
+        // Core Logic
+        // ============================================
         function checkApiKey() {
             const apiKey = apiKeyEl.value.trim();
             if (!apiKey) {
-                updateStatus('❌ Error: API Key is required.');
+                updateStatus('API Key required');
                 apiKeyEl.focus();
-                apiKeyEl.classList.add('border-red-500');
+                apiKeyEl.style.borderColor = '#ef4444';
                 return null;
             }
-            apiKeyEl.classList.remove('border-red-500');
+            apiKeyEl.style.borderColor = '';
             return apiKey;
         }
 
@@ -261,14 +790,14 @@
             loader.classList.remove('hidden');
             testConnectionBtn.disabled = true;
 
-            const { text, error } = await callGeminiAPI(apiKey, "Hello", null, true);
+            const { text, error } = await callGeminiAPI(apiKey, "Say 'Connection successful!' in exactly those words.", null, true);
 
             if (error) {
-                updateStatus(`❌ Connection failed: ${error}`);
-                finalResponseContainer.innerHTML = `<p class="text-red-400">Connection Test Failed: ${escapeHtml(error)}</p>`;
+                updateStatus(`Connection failed`);
+                finalResponseContainer.innerHTML = `<div class="text-red-400 text-center py-4"><p class="font-medium">Connection Failed</p><p class="text-sm mt-2">${escapeHtml(error)}</p></div>`;
             } else {
-                updateStatus(`✅ Connection successful!`);
-                finalResponseContainer.innerHTML = `<p class="text-green-400">Connection Test Successful! Received response: "${escapeHtml(text.trim())}"</p>`;
+                updateStatus('Connected');
+                finalResponseContainer.innerHTML = `<div class="text-green-400 text-center py-4"><p class="font-medium">Connection Successful</p><p class="text-sm mt-2 text-gray-400">Model: ${modelSelect.value}</p></div>`;
             }
             loader.classList.add('hidden');
             testConnectionBtn.disabled = false;
@@ -278,11 +807,11 @@
             if (isRunning) return;
             const apiKey = checkApiKey();
             if (!apiKey) return;
-            
+
             const initialPrompt = initialPromptEl.value.trim();
             const goal = goalEl.value.trim();
             if (!initialPrompt || !goal) {
-                finalResponseContainer.innerHTML = `<p class="text-red-400">Error: Please provide an Initial Prompt and a Goal.</p>`;
+                finalResponseContainer.innerHTML = `<div class="text-red-400 text-center py-4">Please provide both an Initial Prompt and a Goal.</div>`;
                 return;
             }
 
@@ -290,25 +819,27 @@
             shouldStop = false;
             let conversationHistory = [];
             logContainer.innerHTML = '';
-            finalResponseContainer.innerHTML = '<p class="text-gray-500">Initializing loop...</p>';
+            finalResponseContainer.innerHTML = '<div class="text-gray-500 text-center py-4">Initializing loop...</div>';
             finalResponseActions.classList.add('hidden');
             updateUIState(true);
 
             let currentPrompt = initialPrompt;
+            const systemPrompt = buildSystemPrompt();
 
             for (let i = 0; i < parseInt(iterationsEl.value); i++) {
-                if (shouldStop) { updateStatus('Process stopped.'); break; }
-                
+                if (shouldStop) { updateStatus('Stopped'); break; }
+
                 const iterationNum = i + 1;
-                updateStatus(`Iteration ${iterationNum}: Sending prompt...`);
-                
-                const { text: response, payloadString, error } = await callGeminiAPI(apiKey, currentPrompt);
-                
+                updateStatus(`Iteration ${iterationNum}/${iterationsEl.value}`);
+
+                const fullPrompt = buildFullPrompt(currentPrompt);
+                const { text: response, payloadString, error } = await callGeminiAPI(apiKey, fullPrompt, systemPrompt);
+
                 if (shouldStop) break;
 
                 if (error) {
                     addLogEntry(iterationNum, currentPrompt, `API ERROR: ${error}`, payloadString, true);
-                    updateStatus(`Error in iteration ${iterationNum}. Stopping.`);
+                    updateStatus(`Error in iteration ${iterationNum}`);
                     break;
                 }
 
@@ -316,22 +847,26 @@
                 conversationHistory.push({ role: 'user', prompt: currentPrompt }, { role: 'model', response: response });
 
                 if (i < parseInt(iterationsEl.value) - 1) {
-                    updateStatus(`Iteration ${iterationNum}: Refining prompt...`);
-                    const historyText = conversationHistory.map(turn => `${turn.role === 'user' ? 'Prompt' : 'Response'}:\n${turn.role === 'user' ? turn.prompt : turn.response}`).join('\n\n---\n\n');
+                    updateStatus(`Refining prompt...`);
+                    const historyText = conversationHistory.map(turn =>
+                        `${turn.role === 'user' ? 'PROMPT' : 'RESPONSE'}:\n${turn.role === 'user' ? turn.prompt : turn.response}`
+                    ).join('\n\n---\n\n');
                     const { text: newPrompt, error: refineError } = await refinePrompt(apiKey, goal, historyText);
                     if (refineError) {
-                         updateStatus(`Error while refining prompt. Stopping.`);
-                         break;
+                        updateStatus('Error refining prompt');
+                        break;
                     }
                     currentPrompt = newPrompt;
                 }
             }
 
             if (!shouldStop && conversationHistory.length > 0) {
-                const historyText = conversationHistory.map(turn => `${turn.role === 'user' ? 'Prompt' : 'Response'}:\n${turn.role === 'user' ? turn.prompt : turn.response}`).join('\n\n---\n\n');
+                const historyText = conversationHistory.map(turn =>
+                    `${turn.role === 'user' ? 'PROMPT' : 'RESPONSE'}:\n${turn.role === 'user' ? turn.prompt : turn.response}`
+                ).join('\n\n---\n\n');
                 await determineBestResponse(apiKey, goal, historyText);
             } else if (!shouldStop) {
-                updateStatus('Loop finished, but no responses to analyze.');
+                updateStatus('No responses to analyze');
             }
 
             isRunning = false;
@@ -339,53 +874,88 @@
         }
 
         async function refinePrompt(apiKey, goal, history) {
-            const systemPrompt = `You are a world-class Prompt Engineering expert...`; // Same as before
-            const userPromptForRefinement = `**User's Goal:**\n${goal}\n\n**Conversation History:**\n${history}\n\n**Your Task:**\nCreate the next, better prompt...`;
-            
+            const systemPrompt = `You are a world-class Prompt Engineering expert. Your task is to analyze the conversation history and create an improved prompt that gets closer to the user's goal.
+
+Use these prompting best practices:
+- Be specific and direct (aim for ~21 words with context)
+- Use clear structure (XML tags or markdown)
+- Include relevant context
+- Specify output format if needed
+- Consider using Chain-of-Thought for complex reasoning`;
+
+            const userPromptForRefinement = `**User's Goal:**
+${goal}
+
+**Conversation History:**
+${history}
+
+**Your Task:**
+Analyze the responses and create an improved prompt that:
+1. Addresses any shortcomings in previous responses
+2. Adds more specific constraints or context if needed
+3. Gets closer to achieving the user's goal
+
+Output ONLY the new prompt text, nothing else.`;
+
             const { text, error } = await callGeminiAPI(apiKey, userPromptForRefinement, systemPrompt);
             return { text: text?.trim(), error };
         }
-        
+
         async function determineBestResponse(apiKey, goal, history) {
             updateStatus('Synthesizing best response...');
-            
-            const systemPrompt = `You are an expert AI assistant specializing in analysis and synthesis...`; // Same as before
-            const userPromptForFinalizing = `**User's Goal:**\n${goal}\n\n**Full Conversation History:**\n${history}\n\n**Your Task:**\nProvide the single best response...`;
+
+            const systemPrompt = `You are an expert AI assistant specializing in analysis and synthesis. Your task is to review all iterations and provide the single best response that achieves the user's goal.`;
+
+            const userPromptForFinalizing = `**User's Goal:**
+${goal}
+
+**All Iterations:**
+${history}
+
+**Your Task:**
+Review all the responses above and provide the SINGLE BEST response that best achieves the user's goal. You may combine the best elements from multiple responses or improve upon them.
+
+Provide ONLY the final polished response, no meta-commentary.`;
 
             const { text: finalResponse, error } = await callGeminiAPI(apiKey, userPromptForFinalizing, systemPrompt);
-            
+
             if (error) {
-                finalResponseContainer.innerHTML = `<div class="whitespace-pre-wrap text-red-400">Error synthesizing response: ${escapeHtml(error)}</div>`;
-                updateStatus('Error during final synthesis.');
+                finalResponseContainer.innerHTML = `<div class="text-red-400">Error synthesizing response: ${escapeHtml(error)}</div>`;
+                updateStatus('Synthesis error');
                 return;
             }
 
-            finalResponseContainer.innerHTML = `<div class="whitespace-pre-wrap">${escapeHtml(finalResponse)}</div>`;
+            finalResponseContainer.innerHTML = `<div class="whitespace-pre-wrap text-gray-200">${escapeHtml(finalResponse)}</div>`;
             finalResponseActions.innerHTML = '';
             finalResponseActions.appendChild(createActions('final', finalResponse));
             finalResponseActions.classList.remove('hidden');
 
-            updateStatus('Process complete.');
+            updateStatus('Complete');
         }
 
-        // --- UI & Utility Functions ---
+        // ============================================
+        // UI & Utility Functions
+        // ============================================
         function stopLoop() {
             if (isRunning) { shouldStop = true; updateStatus('Stopping...'); }
         }
 
         function createActions(id, content) {
             const container = document.createElement('div');
-            container.className = 'space-x-2';
+            container.className = 'flex gap-2';
+
             const copyBtn = document.createElement('button');
-            copyBtn.className = 'btn btn-icon';
+            copyBtn.className = 'btn-icon';
             copyBtn.innerHTML = copyIcon;
             copyBtn.title = 'Copy to clipboard';
             copyBtn.onclick = () => copyToClipboard(content, copyBtn);
+
             const downloadBtn = document.createElement('button');
-            downloadBtn.className = 'btn btn-icon';
+            downloadBtn.className = 'btn-icon';
             downloadBtn.innerHTML = downloadIcon;
-            downloadBtn.title = 'Download as .txt file';
+            downloadBtn.title = 'Download as .txt';
             downloadBtn.onclick = () => downloadText(content, `${id}.txt`);
+
             container.appendChild(copyBtn);
             container.appendChild(downloadBtn);
             return container;
@@ -394,30 +964,30 @@
         function addLogEntry(iteration, prompt, response, payload, isError = false) {
             const id = `iteration-${iteration}`;
             const logEntry = document.createElement('div');
-            logEntry.className = `p-4 bg-gray-900/50 rounded-lg text-sm ${isError ? 'border border-red-500/50' : ''}`;
+            logEntry.className = `p-3 glass-pane-dark text-sm ${isError ? 'border-red-500/50' : ''}`;
             const responseColor = isError ? 'text-red-400' : 'text-gray-300';
+
             logEntry.innerHTML = `
-                <h3 class="font-semibold text-indigo-400 mb-2">Iteration ${iteration}</h3>
-                <div class="mb-3">
-                    <div class="flex justify-between items-center mb-1"><p class="font-medium text-gray-400">Sent Prompt:</p><div id="${id}-prompt-actions"></div></div>
-                    <p class="p-2 bg-gray-800 rounded text-gray-300 whitespace-pre-wrap">${escapeHtml(prompt)}</p>
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-semibold text-yellow-400">Iteration ${iteration}</h3>
+                    <div class="flex gap-1" id="${id}-actions"></div>
                 </div>
-                <div class="mb-3">
-                    <div class="flex justify-between items-center mb-1"><p class="font-medium text-gray-400">Received Response:</p><div id="${id}-response-actions"></div></div>
-                    <div class="p-2 bg-gray-800 rounded ${responseColor} whitespace-pre-wrap">${escapeHtml(response)}</div>
-                </div>
+                <details class="mb-2">
+                    <summary class="cursor-pointer text-xs text-gray-500 hover:text-gray-300 flex items-center gap-1">
+                        <svg class="arrow w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        Show Prompt
+                    </summary>
+                    <div class="mt-2 p-2 bg-gray-900/50 rounded text-xs text-gray-400 whitespace-pre-wrap">${escapeHtml(prompt)}</div>
+                </details>
+                <div class="p-2 bg-gray-900/50 rounded ${responseColor} whitespace-pre-wrap text-xs">${escapeHtml(response)}</div>
                 <details class="mt-2">
-                    <summary class="cursor-pointer text-xs text-gray-500 hover:text-gray-300">Show API Payload</summary>
-                    <div class="mt-2">
-                        <div class="flex justify-between items-center mb-1"><p class="font-medium text-gray-400 text-xs">Request Payload:</p><div id="${id}-payload-actions"></div></div>
-                        <pre class="p-2 bg-black/50 rounded text-xs text-gray-300 whitespace-pre-wrap overflow-x-auto">${escapeHtml(payload)}</pre>
-                    </div>
+                    <summary class="cursor-pointer text-xs text-gray-600 hover:text-gray-400">API Payload</summary>
+                    <pre class="mt-2 p-2 bg-black/30 rounded text-xs text-gray-500 whitespace-pre-wrap overflow-x-auto">${escapeHtml(payload)}</pre>
                 </details>
             `;
+
             logContainer.appendChild(logEntry);
-            logEntry.querySelector(`#${id}-prompt-actions`).appendChild(createActions(`${id}-prompt`, prompt));
-            logEntry.querySelector(`#${id}-response-actions`).appendChild(createActions(`${id}-response`, response));
-            logEntry.querySelector(`#${id}-payload-actions`).appendChild(createActions(`${id}-payload`, payload));
+            logEntry.querySelector(`#${id}-actions`).appendChild(createActions(id, response));
             logContainer.scrollTop = logContainer.scrollHeight;
         }
 
@@ -426,28 +996,33 @@
             startBtn.disabled = running;
             stopBtn.disabled = !running;
             testConnectionBtn.disabled = running;
-            apiKeyEl.disabled = running;
-            document.querySelectorAll('#initial-prompt, #goal, #iterations, #model-select, #temperature, #max-tokens').forEach(el => el.disabled = running);
-            loader.classList.toggle('hidden', running);
+
+            if (running) {
+                startBtn.closest('.glass-pane')?.classList.add('running');
+            } else {
+                startBtn.closest('.glass-pane')?.classList.remove('running');
+            }
+
+            loader.classList.toggle('hidden', !running);
         }
-        
-        function updateStatus(text) { statusText.textContent = text; }
-        function escapeHtml(unsafe) { return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
+
+        function updateStatus(text) {
+            statusText.textContent = text;
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe) return '';
+            return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
 
         function copyToClipboard(text, button) {
-             try {
-                const textArea = document.createElement("textarea");
-                textArea.value = text;
-                textArea.style.position = "fixed";
-                document.body.appendChild(textArea);
-                textArea.focus();
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
+            navigator.clipboard.writeText(text).then(() => {
                 const originalContent = button.innerHTML;
-                button.innerHTML = 'Copied!';
-                setTimeout(() => { button.innerHTML = originalContent; }, 2000);
-            } catch (err) { console.error('Fallback copy failed', err); }
+                button.innerHTML = '<span class="text-xs">Copied!</span>';
+                setTimeout(() => { button.innerHTML = originalContent; }, 1500);
+            }).catch(err => {
+                console.error('Copy failed', err);
+            });
         }
 
         function downloadText(text, filename) {
@@ -460,12 +1035,16 @@
             document.body.removeChild(a);
         }
 
-        // --- Event Listeners ---
+        // ============================================
+        // Event Listeners
+        // ============================================
         startBtn.addEventListener('click', startLoop);
         stopBtn.addEventListener('click', stopLoop);
         testConnectionBtn.addEventListener('click', testConnection);
         temperatureSlider.addEventListener('input', (e) => temperatureValue.textContent = e.target.value);
+
+        // Initialize
+        updateActiveTechniques();
     </script>
 </body>
 </html>
-
