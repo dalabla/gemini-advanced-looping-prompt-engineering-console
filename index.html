@@ -3,165 +3,301 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Advanced Looping Prompt Engineering Console</title>
+    <title>Gemini Deep Research - Prompt Engineering Console</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #111827;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
             color: #d1d5db;
+            min-height: 100vh;
         }
         .console-container {
             display: grid;
             grid-template-columns: 1fr;
             gap: 1rem;
-            height: calc(100vh - 4rem);
+            height: calc(100vh - 8rem);
         }
         @media (min-width: 1024px) {
             .console-container {
-                grid-template-columns: 2.2fr 1fr;
+                grid-template-columns: 1fr 1.5fr;
             }
         }
         .glass-pane {
-            background: rgba(31, 41, 55, 0.5);
-            backdrop-filter: blur(10px);
+            background: rgba(31, 41, 55, 0.6);
+            backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 0.75rem;
+            border-radius: 1rem;
         }
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 0.5rem 1rem;
-            border-radius: 0.375rem;
-            font-weight: 500;
-            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.2s;
             cursor: pointer;
         }
-        .btn-primary { background-color: #4f46e5; color: white; }
-        .btn-primary:hover:not(:disabled) { background-color: #4338ca; }
-        .btn-primary:disabled { background-color: #3730a3; cursor: not-allowed; opacity: 0.7; }
-        .btn-secondary { background-color: #4b5563; color: white; }
-        .btn-secondary:hover:not(:disabled) { background-color: #374151; }
-        .btn-secondary:disabled { background-color: #374151; cursor: not-allowed; opacity: 0.6; }
-        .btn-icon { background-color: #374151; color: #d1d5db; padding: 0.4rem; }
-        .btn-icon:hover { background-color: #4b5563; }
-        .loader {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #4f46e5;
-            border-radius: 50%;
-            width: 24px;
-            height: 24px;
-            animation: spin 1s linear infinite;
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+        .btn-primary:disabled {
+            background: #4338ca;
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-secondary { background-color: #4b5563; color: white; }
+        .btn-secondary:hover:not(:disabled) { background-color: #6b7280; }
+        .btn-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-icon { background-color: #374151; color: #d1d5db; padding: 0.5rem; border-radius: 0.375rem; }
+        .btn-icon:hover { background-color: #4b5563; }
+
+        .research-loader {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .research-loader .dot {
+            width: 8px;
+            height: 8px;
+            background: #8b5cf6;
+            border-radius: 50%;
+            animation: pulse 1.4s ease-in-out infinite;
+        }
+        .research-loader .dot:nth-child(2) { animation-delay: 0.2s; }
+        .research-loader .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
         /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 8px; }
-        ::-webkit-scrollbar-track { background: #1f2937; }
-        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
-        /* For details/summary marker */
-        details > summary { list-style: none; }
-        details > summary::-webkit-details-marker { display: none; }
-        details[open] summary .arrow { transform: rotate(90deg); }
-        .arrow { transition: transform 0.2s; }
-        .slider-label { display: flex; justify-content: space-between; font-size: 0.875rem; color: #9ca3af; }
+
+        .thought-bubble {
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 3px solid #8b5cf6;
+            padding: 0.75rem 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0 0.5rem 0.5rem 0;
+            font-size: 0.875rem;
+            color: #c4b5fd;
+        }
+        .source-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            color: #a5b4fc;
+            margin: 0.25rem;
+        }
+        .progress-bar {
+            height: 4px;
+            background: #1f2937;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        .status-idle { background: rgba(75, 85, 99, 0.5); color: #9ca3af; }
+        .status-researching { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; }
+        .status-complete { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+        .status-error { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+        .agent-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            padding: 0.25rem 0.75rem;
+            border-radius: 1rem;
+            font-size: 0.75rem;
+            color: #c4b5fd;
+        }
     </style>
 </head>
 <body class="p-4 sm:p-6">
     <div class="max-w-7xl mx-auto">
         <header class="mb-6 text-center">
-            <h1 class="text-3xl sm:text-4xl font-bold text-white">Advanced Prompt Engineering Console</h1>
-            <p class="text-gray-400 mt-2">Iteratively refine prompts with granular control over models and parameters.</p>
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <svg class="w-10 h-10 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                </svg>
+                <h1 class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    Deep Research Prompt Engineering
+                </h1>
+            </div>
+            <p class="text-gray-400 mt-2 max-w-2xl mx-auto">
+                Powered by the <span class="agent-badge">Interactions API</span> and <span class="agent-badge">Gemini Deep Research Agent</span>
+            </p>
         </header>
 
         <div class="console-container">
-            <!-- Left Panel: Configuration and Logs -->
+            <!-- Left Panel: Input Configuration -->
             <div class="glass-pane p-6 flex flex-col">
-                <h2 class="text-xl font-semibold text-white mb-4">Configuration</h2>
-                
+                <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                    </svg>
+                    Research Configuration
+                </h2>
+
                 <div class="mb-4">
-                    <label for="api-key" class="block text-sm font-medium text-red-400 mb-1">Gemini API Key (Required)</label>
-                    <input type="password" id="api-key" placeholder="Enter your Gemini API Key here" class="w-full bg-gray-900 border border-gray-600 rounded-md p-2 text-sm focus:ring-red-500 focus:border-red-500">
+                    <label for="api-key" class="block text-sm font-medium text-amber-400 mb-1">Gemini API Key (Required)</label>
+                    <input type="password" id="api-key" placeholder="Enter your Gemini API Key" class="w-full bg-gray-900/80 border border-gray-600 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">
                     <p class="text-xs text-gray-500 mt-1">
-                        Get your free key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-indigo-400 hover:underline">Google AI Studio</a>.
+                        Get your key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-indigo-400 hover:underline">Google AI Studio</a>
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label for="initial-prompt" class="block text-sm font-medium text-gray-300 mb-1">1. Initial Prompt</label>
-                        <textarea id="initial-prompt" rows="4" class="w-full bg-gray-900 border border-gray-600 rounded-md p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">Say hello to the new Interactions API and our first agent, Gemini Deep Research, now available for developers 🤖!</textarea>
-                    </div>
-                    <div>
-                        <label for="goal" class="block text-sm font-medium text-gray-300 mb-1">2. Ultimate Goal</label>
-                        <textarea id="goal" rows="4" class="w-full bg-gray-900 border border-gray-600 rounded-md p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">The Interactions API is a new unified interface to interact with both models and agents. Our Deep Research agent is also SOTA on many dimensions...still goal is prompt engineering.</textarea>
-                    </div>
+                <div class="mb-4">
+                    <label for="prompt-topic" class="block text-sm font-medium text-gray-300 mb-1">
+                        What prompt do you want to engineer?
+                    </label>
+                    <textarea id="prompt-topic" rows="3" placeholder="e.g., A prompt for generating creative marketing copy for tech startups" class="w-full bg-gray-900/80 border border-gray-600 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">A system prompt for an AI coding assistant that helps developers write clean, efficient code</textarea>
                 </div>
-                
-                <details class="bg-gray-900/50 rounded-lg mb-4">
-                    <summary class="p-3 cursor-pointer flex justify-between items-center">
-                        <span class="font-semibold text-white">Advanced Settings</span>
-                        <svg class="arrow w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
-                    </summary>
-                    <div class="p-4 border-t border-gray-700 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
-                        <div class="col-span-1 md:col-span-2">
-                            <label for="model-select" class="block text-sm font-medium text-gray-300 mb-1">Model</label>
-                            <div class="flex items-center space-x-2">
-                                <select id="model-select" class="flex-grow w-full bg-gray-800 border border-gray-600 rounded-md p-2 text-sm focus:ring-indigo-500 focus:border-indigo-500">
-                                    <optgroup label="Latest Models (2.5 Series)">
-                                        <option value="gemini-2.5-pro" selected>Gemini 2.5 Pro</option>
-                                        <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
-                                    </optgroup>
-                                     <optgroup label="Legacy Models">
-                                        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
-                                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
-                                        <option value="gemini-1.0-pro">Gemini 1.0 Pro</option>
-                                    </optgroup>
-                                </select>
-                                <button id="test-connection-btn" class="btn btn-secondary px-3" title="Test API connection for selected model">Test</button>
-                            </div>
-                        </div>
-                        <div>
-                            <label for="iterations" class="block text-sm font-medium text-gray-300 mb-1">Iterations</label>
-                            <input type="number" id="iterations" value="3" min="1" max="10" class="w-full bg-gray-800 border border-gray-600 rounded-md p-2 text-sm">
-                        </div>
-                        <div>
-                            <label for="max-tokens" class="block text-sm font-medium text-gray-300 mb-1">Max Output Tokens</label>
-                            <input type="number" id="max-tokens" placeholder="e.g., 2048" class="w-full bg-gray-800 border border-gray-600 rounded-md p-2 text-sm">
-                        </div>
-                         <div class="col-span-1 md:col-span-2">
-                             <div class="slider-label"><label for="temperature">Temperature (Creativity)</label><span id="temperature-value">0.9</span></div>
-                             <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.9" class="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer">
-                        </div>
-                    </div>
-                </details>
 
-                 <div class="flex items-center space-x-4 mb-6">
-                    <button id="start-btn" class="btn btn-primary w-28">Start Loop</button>
-                    <button id="stop-btn" class="btn btn-secondary w-28" disabled>Stop</button>
-                    <div id="status" class="flex items-center space-x-2 text-sm">
-                         <div id="loader" class="loader hidden"></div>
-                         <span id="status-text" class="text-gray-400">Ready. Enter API Key to begin.</span>
+                <div class="mb-4">
+                    <label for="research-goal" class="block text-sm font-medium text-gray-300 mb-1">
+                        Specific requirements or constraints
+                    </label>
+                    <textarea id="research-goal" rows="3" placeholder="e.g., Should be concise, focus on Python, include error handling guidance" class="w-full bg-gray-900/80 border border-gray-600 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all">Should emphasize best practices, be suitable for production code, and include guidance for multiple programming languages</textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label for="agent-select" class="block text-sm font-medium text-gray-300 mb-1">Agent / Model</label>
+                    <select id="agent-select" class="w-full bg-gray-900/80 border border-gray-600 rounded-lg p-3 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                        <optgroup label="Deep Research Agents">
+                            <option value="deep-research-pro-preview-12-2025" selected>Deep Research Pro (Recommended)</option>
+                        </optgroup>
+                        <optgroup label="Standard Models (via Interactions API)">
+                            <option value="gemini-3-pro-preview">Gemini 3 Pro Preview</option>
+                            <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+                        </optgroup>
+                    </select>
+                    <p class="text-xs text-gray-500 mt-1" id="agent-description">
+                        Uses iterative web search and analysis to research prompt engineering best practices
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3 mt-auto pt-4 border-t border-gray-700">
+                    <button id="start-btn" class="btn btn-primary flex-1">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        Start Deep Research
+                    </button>
+                    <button id="stop-btn" class="btn btn-secondary" disabled>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div id="status-container" class="mt-4">
+                    <div id="status-badge" class="status-badge status-idle">
+                        <span id="status-icon">&#9679;</span>
+                        <span id="status-text">Ready to research</span>
+                    </div>
+                    <div id="progress-container" class="hidden mt-3">
+                        <div class="progress-bar">
+                            <div id="progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+                        </div>
+                        <p id="progress-text" class="text-xs text-gray-500 mt-1"></p>
                     </div>
                 </div>
-                
-                <h2 class="text-xl font-semibold text-white mb-4 border-t border-gray-700 pt-4">Iteration Log</h2>
-                <div id="log-container" class="flex-grow overflow-y-auto pr-2 space-y-4"></div>
             </div>
 
-            <!-- Right Panel: Final Best Response -->
+            <!-- Right Panel: Research Results -->
             <div class="glass-pane p-6 flex flex-col">
                 <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-semibold text-white">Best Response</h2>
-                    <div id="final-response-actions" class="hidden space-x-2"></div>
+                    <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                        Research Results
+                    </h2>
+                    <div id="result-actions" class="hidden flex gap-2"></div>
                 </div>
-                <div id="final-response-container" class="flex-grow bg-gray-900 rounded-md p-4 overflow-y-auto">
-                    <p class="text-gray-500">The best synthesized response will appear here.</p>
+
+                <!-- Thinking/Progress Section -->
+                <div id="thinking-container" class="hidden mb-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <div class="research-loader">
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                            <div class="dot"></div>
+                        </div>
+                        <span class="text-sm text-purple-300">Agent is researching...</span>
+                    </div>
+                    <div id="thinking-log" class="max-h-48 overflow-y-auto space-y-2"></div>
                 </div>
+
+                <!-- Sources Section -->
+                <div id="sources-container" class="hidden mb-4">
+                    <h3 class="text-sm font-medium text-gray-400 mb-2">Sources Analyzed</h3>
+                    <div id="sources-list" class="flex flex-wrap gap-1"></div>
+                </div>
+
+                <!-- Main Result -->
+                <div id="result-container" class="flex-grow bg-gray-900/50 rounded-lg p-4 overflow-y-auto">
+                    <div class="text-center py-12 text-gray-500">
+                        <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                        <p class="text-lg font-medium">Ready for Deep Research</p>
+                        <p class="text-sm mt-2">Enter your prompt engineering topic and click "Start Deep Research"</p>
+                        <p class="text-xs mt-4 text-gray-600">The Deep Research agent will analyze best practices, examples, and techniques to craft an optimized prompt for your use case.</p>
+                    </div>
+                </div>
+
+                <!-- API Details (collapsible) -->
+                <details id="api-details" class="hidden mt-4">
+                    <summary class="cursor-pointer text-xs text-gray-500 hover:text-gray-300 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                        Show API Details
+                    </summary>
+                    <div id="api-payload" class="mt-2 p-3 bg-black/50 rounded text-xs font-mono text-gray-400 overflow-x-auto"></div>
+                </details>
             </div>
         </div>
+
+        <footer class="mt-6 text-center text-xs text-gray-600">
+            <p>Using the <a href="https://ai.google.dev/gemini-api/docs/interactions" target="_blank" class="text-indigo-400 hover:underline">Interactions API</a> with <a href="https://ai.google.dev/gemini-api/docs/deep-research" target="_blank" class="text-indigo-400 hover:underline">Gemini Deep Research Agent</a></p>
+        </footer>
     </div>
 
     <script>
@@ -169,81 +305,102 @@
         const apiKeyEl = document.getElementById('api-key');
         const startBtn = document.getElementById('start-btn');
         const stopBtn = document.getElementById('stop-btn');
-        const testConnectionBtn = document.getElementById('test-connection-btn');
-        const initialPromptEl = document.getElementById('initial-prompt');
-        const goalEl = document.getElementById('goal');
-        const iterationsEl = document.getElementById('iterations');
-        const modelSelect = document.getElementById('model-select');
-        const temperatureSlider = document.getElementById('temperature');
-        const temperatureValue = document.getElementById('temperature-value');
-        const maxTokensEl = document.getElementById('max-tokens');
-        const logContainer = document.getElementById('log-container');
-        const finalResponseContainer = document.getElementById('final-response-container');
-        const finalResponseActions = document.getElementById('final-response-actions');
+        const promptTopicEl = document.getElementById('prompt-topic');
+        const researchGoalEl = document.getElementById('research-goal');
+        const agentSelect = document.getElementById('agent-select');
+        const agentDescription = document.getElementById('agent-description');
+        const statusBadge = document.getElementById('status-badge');
+        const statusIcon = document.getElementById('status-icon');
         const statusText = document.getElementById('status-text');
-        const loader = document.getElementById('loader');
+        const progressContainer = document.getElementById('progress-container');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const thinkingContainer = document.getElementById('thinking-container');
+        const thinkingLog = document.getElementById('thinking-log');
+        const sourcesContainer = document.getElementById('sources-container');
+        const sourcesList = document.getElementById('sources-list');
+        const resultContainer = document.getElementById('result-container');
+        const resultActions = document.getElementById('result-actions');
+        const apiDetails = document.getElementById('api-details');
+        const apiPayload = document.getElementById('api-payload');
 
         let isRunning = false;
         let shouldStop = false;
+        let currentInteractionId = null;
+        let pollInterval = null;
 
-        const copyIcon = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M7 3a1 1 0 011-1h8a1 1 0 011 1v8a1 1 0 01-1 1h-1v1a1 1 0 102 0V3a3 3 0 00-3-3H8a3 3 0 00-3 3v8a3 3 0 003 3h1v-1a1 1 0 10-2 0v1a1 1 0 102 0v-1a1 1 0 011-1h1V3zM3 8a1 1 0 011-1h8a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8z"/></svg>`;
-        const downloadIcon = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>`;
-        
-        // --- API Communication ---
-        async function callGeminiAPI(apiKey, prompt, systemPrompt = null, isTest = false) {
-            const selectedModel = modelSelect.value;
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${selectedModel}:generateContent?key=${apiKey}`;
+        const API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
-            const generationConfig = {
-                temperature: parseFloat(temperatureSlider.value),
-            };
-            if (!isTest && maxTokensEl.value) {
-                generationConfig.maxOutputTokens = parseInt(maxTokensEl.value);
-            }
+        // Agent descriptions
+        const agentDescriptions = {
+            'deep-research-pro-preview-12-2025': 'Uses iterative web search and analysis to research prompt engineering best practices',
+            'gemini-3-pro-preview': 'Fast responses using Gemini 3 Pro model',
+            'gemini-2.5-pro': 'Advanced reasoning with Gemini 2.5 Pro',
+            'gemini-2.5-flash': 'Quick responses with Gemini 2.5 Flash'
+        };
+
+        agentSelect.addEventListener('change', () => {
+            agentDescription.textContent = agentDescriptions[agentSelect.value] || '';
+        });
+
+        // --- Interactions API Communication ---
+        async function startInteraction(apiKey, input, agentOrModel) {
+            const isAgent = agentOrModel.includes('deep-research');
+            const url = `${API_BASE}/interactions`;
 
             const payload = {
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig,
+                input: input,
+                background: isAgent // Deep Research requires background mode
             };
 
-            if (systemPrompt && !selectedModel.startsWith('gemini-1.0')) {
-                payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+            if (isAgent) {
+                payload.agent = agentOrModel;
+            } else {
+                payload.model = agentOrModel;
             }
 
-            const payloadString = JSON.stringify(payload, null, 2);
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-goog-api-key': apiKey
+                },
+                body: JSON.stringify(payload)
+            });
 
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: payloadString
-                });
-                
-                const result = await response.json();
+            const result = await response.json();
 
-                if (!response.ok) {
-                    const errorMsg = result?.error?.message || `API failed with status: ${response.status}`;
-                    throw new Error(errorMsg);
-                }
-                
-                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-                
-                if (!text) {
-                    console.error("Invalid API response structure:", JSON.stringify(result, null, 2));
-                    throw new Error("Received an empty or invalid response from the API.");
-                }
-                return { text, payloadString };
-            } catch (error) {
-                console.error("Gemini API Error:", error);
-                return { error: error.message, payloadString };
+            if (!response.ok) {
+                throw new Error(result?.error?.message || `API failed: ${response.status}`);
             }
+
+            return result;
         }
-        
+
+        async function getInteraction(apiKey, interactionId) {
+            const url = `${API_BASE}/interactions/${interactionId}`;
+
+            const response = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    'x-goog-api-key': apiKey
+                }
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result?.error?.message || `API failed: ${response.status}`);
+            }
+
+            return result;
+        }
+
         // --- Core Logic ---
         function checkApiKey() {
             const apiKey = apiKeyEl.value.trim();
             if (!apiKey) {
-                updateStatus('❌ Error: API Key is required.');
+                updateStatus('error', 'API Key is required');
                 apiKeyEl.focus();
                 apiKeyEl.classList.add('border-red-500');
                 return null;
@@ -252,220 +409,348 @@
             return apiKey;
         }
 
-        async function testConnection() {
+        async function startResearch() {
             if (isRunning) return;
+
             const apiKey = checkApiKey();
             if (!apiKey) return;
 
-            updateStatus('Testing connection...');
-            loader.classList.remove('hidden');
-            testConnectionBtn.disabled = true;
+            const topic = promptTopicEl.value.trim();
+            const requirements = researchGoalEl.value.trim();
 
-            const { text, error } = await callGeminiAPI(apiKey, "Hello", null, true);
-
-            if (error) {
-                updateStatus(`❌ Connection failed: ${error}`);
-                finalResponseContainer.innerHTML = `<p class="text-red-400">Connection Test Failed: ${escapeHtml(error)}</p>`;
-            } else {
-                updateStatus(`✅ Connection successful!`);
-                finalResponseContainer.innerHTML = `<p class="text-green-400">Connection Test Successful! Received response: "${escapeHtml(text.trim())}"</p>`;
-            }
-            loader.classList.add('hidden');
-            testConnectionBtn.disabled = false;
-        }
-
-        async function startLoop() {
-            if (isRunning) return;
-            const apiKey = checkApiKey();
-            if (!apiKey) return;
-            
-            const initialPrompt = initialPromptEl.value.trim();
-            const goal = goalEl.value.trim();
-            if (!initialPrompt || !goal) {
-                finalResponseContainer.innerHTML = `<p class="text-red-400">Error: Please provide an Initial Prompt and a Goal.</p>`;
+            if (!topic) {
+                updateStatus('error', 'Please describe the prompt you want to engineer');
                 return;
             }
 
+            // Build the research prompt
+            const researchPrompt = buildResearchPrompt(topic, requirements);
+
             isRunning = true;
             shouldStop = false;
-            let conversationHistory = [];
-            logContainer.innerHTML = '';
-            finalResponseContainer.innerHTML = '<p class="text-gray-500">Initializing loop...</p>';
-            finalResponseActions.classList.add('hidden');
             updateUIState(true);
+            resetResults();
 
-            let currentPrompt = initialPrompt;
+            const selectedAgent = agentSelect.value;
+            const isDeepResearch = selectedAgent.includes('deep-research');
 
-            for (let i = 0; i < parseInt(iterationsEl.value); i++) {
-                if (shouldStop) { updateStatus('Process stopped.'); break; }
-                
-                const iterationNum = i + 1;
-                updateStatus(`Iteration ${iterationNum}: Sending prompt...`);
-                
-                const { text: response, payloadString, error } = await callGeminiAPI(apiKey, currentPrompt);
-                
-                if (shouldStop) break;
+            try {
+                updateStatus('researching', 'Starting research...');
+                showApiPayload({ input: researchPrompt, agent: selectedAgent, background: isDeepResearch });
 
-                if (error) {
-                    addLogEntry(iterationNum, currentPrompt, `API ERROR: ${error}`, payloadString, true);
-                    updateStatus(`Error in iteration ${iterationNum}. Stopping.`);
-                    break;
+                const interaction = await startInteraction(apiKey, researchPrompt, selectedAgent);
+
+                if (isDeepResearch && interaction.id) {
+                    // Background mode - need to poll
+                    currentInteractionId = interaction.id;
+                    updateStatus('researching', 'Deep Research in progress...');
+                    addThought('Research task initiated. The agent is now searching and analyzing...');
+
+                    pollForResults(apiKey, interaction.id);
+                } else {
+                    // Synchronous response
+                    handleFinalResult(interaction);
                 }
 
-                addLogEntry(iterationNum, currentPrompt, response, payloadString);
-                conversationHistory.push({ role: 'user', prompt: currentPrompt }, { role: 'model', response: response });
+            } catch (error) {
+                console.error('Research error:', error);
+                updateStatus('error', error.message);
+                resultContainer.innerHTML = `<div class="text-red-400 p-4">Error: ${escapeHtml(error.message)}</div>`;
+                isRunning = false;
+                updateUIState(false);
+            }
+        }
 
-                if (i < parseInt(iterationsEl.value) - 1) {
-                    updateStatus(`Iteration ${iterationNum}: Refining prompt...`);
-                    const historyText = conversationHistory.map(turn => `${turn.role === 'user' ? 'Prompt' : 'Response'}:\n${turn.role === 'user' ? turn.prompt : turn.response}`).join('\n\n---\n\n');
-                    const { text: newPrompt, error: refineError } = await refinePrompt(apiKey, goal, historyText);
-                    if (refineError) {
-                         updateStatus(`Error while refining prompt. Stopping.`);
-                         break;
-                    }
-                    currentPrompt = newPrompt;
-                }
+        function buildResearchPrompt(topic, requirements) {
+            let prompt = `You are a world-class prompt engineering expert. Research and create the most effective prompt for the following use case:
+
+## Prompt Topic
+${topic}
+
+`;
+            if (requirements) {
+                prompt += `## Specific Requirements
+${requirements}
+
+`;
             }
 
-            if (!shouldStop && conversationHistory.length > 0) {
-                const historyText = conversationHistory.map(turn => `${turn.role === 'user' ? 'Prompt' : 'Response'}:\n${turn.role === 'user' ? turn.prompt : turn.response}`).join('\n\n---\n\n');
-                await determineBestResponse(apiKey, goal, historyText);
-            } else if (!shouldStop) {
-                updateStatus('Loop finished, but no responses to analyze.');
+            prompt += `## Your Research Task
+1. Research current best practices for prompts in this domain
+2. Analyze successful prompt patterns and techniques
+3. Consider potential edge cases and how the prompt should handle them
+4. Synthesize your findings into a comprehensive, production-ready prompt
+
+## Deliverables
+Please provide:
+1. **The Optimized Prompt** - A complete, ready-to-use prompt
+2. **Prompt Breakdown** - Explain each component and why it's effective
+3. **Usage Tips** - Best practices for using this prompt
+4. **Variations** - 2-3 alternative approaches for different scenarios
+
+Focus on creating a prompt that is clear, effective, and follows the latest prompt engineering research and techniques.`;
+
+            return prompt;
+        }
+
+        function pollForResults(apiKey, interactionId) {
+            let pollCount = 0;
+            const maxPolls = 120; // 10 minutes max (5s interval)
+
+            pollInterval = setInterval(async () => {
+                if (shouldStop) {
+                    clearInterval(pollInterval);
+                    updateStatus('idle', 'Research cancelled');
+                    isRunning = false;
+                    updateUIState(false);
+                    return;
+                }
+
+                pollCount++;
+                updateProgress(Math.min(pollCount / maxPolls * 100, 95));
+                progressText.textContent = `Polling for results... (${pollCount * 5}s elapsed)`;
+
+                try {
+                    const interaction = await getInteraction(apiKey, interactionId);
+
+                    // Process any thoughts/intermediate outputs
+                    if (interaction.outputs) {
+                        processOutputs(interaction.outputs);
+                    }
+
+                    if (interaction.status === 'completed') {
+                        clearInterval(pollInterval);
+                        handleFinalResult(interaction);
+                    } else if (interaction.status === 'failed' || interaction.status === 'cancelled') {
+                        clearInterval(pollInterval);
+                        updateStatus('error', `Research ${interaction.status}`);
+                        isRunning = false;
+                        updateUIState(false);
+                    }
+                    // Otherwise keep polling...
+
+                } catch (error) {
+                    console.error('Poll error:', error);
+                    // Continue polling unless fatal
+                    if (pollCount >= maxPolls) {
+                        clearInterval(pollInterval);
+                        updateStatus('error', 'Research timed out');
+                        isRunning = false;
+                        updateUIState(false);
+                    }
+                }
+            }, 5000);
+        }
+
+        function processOutputs(outputs) {
+            for (const output of outputs) {
+                // Handle thoughts
+                if (output.thought) {
+                    addThought(output.thought);
+                }
+                // Handle sources/citations
+                if (output.groundingMetadata?.webSearchQueries) {
+                    for (const query of output.groundingMetadata.webSearchQueries) {
+                        addSource(query);
+                    }
+                }
+                if (output.groundingMetadata?.groundingChunks) {
+                    for (const chunk of output.groundingMetadata.groundingChunks) {
+                        if (chunk.web?.uri) {
+                            addSource(chunk.web.title || chunk.web.uri, chunk.web.uri);
+                        }
+                    }
+                }
+            }
+        }
+
+        function handleFinalResult(interaction) {
+            updateProgress(100);
+            updateStatus('complete', 'Research complete!');
+
+            thinkingContainer.classList.add('hidden');
+
+            // Extract the final text from outputs
+            let finalText = '';
+            if (interaction.outputs && interaction.outputs.length > 0) {
+                const lastOutput = interaction.outputs[interaction.outputs.length - 1];
+                finalText = lastOutput.text || lastOutput.content || JSON.stringify(lastOutput);
+            } else if (interaction.text) {
+                finalText = interaction.text;
+            } else if (interaction.candidates) {
+                finalText = interaction.candidates[0]?.content?.parts?.[0]?.text || '';
+            }
+
+            if (finalText) {
+                displayResult(finalText);
+            } else {
+                resultContainer.innerHTML = '<div class="text-yellow-400 p-4">No result text found in response. Check API details below.</div>';
+                showApiPayload(interaction);
             }
 
             isRunning = false;
             updateUIState(false);
         }
 
-        async function refinePrompt(apiKey, goal, history) {
-            const systemPrompt = `You are a world-class Prompt Engineering expert...`; // Same as before
-            const userPromptForRefinement = `**User's Goal:**\n${goal}\n\n**Conversation History:**\n${history}\n\n**Your Task:**\nCreate the next, better prompt...`;
-            
-            const { text, error } = await callGeminiAPI(apiKey, userPromptForRefinement, systemPrompt);
-            return { text: text?.trim(), error };
-        }
-        
-        async function determineBestResponse(apiKey, goal, history) {
-            updateStatus('Synthesizing best response...');
-            
-            const systemPrompt = `You are an expert AI assistant specializing in analysis and synthesis...`; // Same as before
-            const userPromptForFinalizing = `**User's Goal:**\n${goal}\n\n**Full Conversation History:**\n${history}\n\n**Your Task:**\nProvide the single best response...`;
+        function displayResult(text) {
+            // Convert markdown-like formatting to HTML
+            const formatted = formatResult(text);
+            resultContainer.innerHTML = `<div class="prose prose-invert max-w-none">${formatted}</div>`;
 
-            const { text: finalResponse, error } = await callGeminiAPI(apiKey, userPromptForFinalizing, systemPrompt);
-            
-            if (error) {
-                finalResponseContainer.innerHTML = `<div class="whitespace-pre-wrap text-red-400">Error synthesizing response: ${escapeHtml(error)}</div>`;
-                updateStatus('Error during final synthesis.');
-                return;
+            // Show action buttons
+            resultActions.innerHTML = '';
+            resultActions.appendChild(createCopyButton(text));
+            resultActions.appendChild(createDownloadButton(text));
+            resultActions.classList.remove('hidden');
+        }
+
+        function formatResult(text) {
+            // Basic markdown-like formatting
+            let html = escapeHtml(text);
+
+            // Headers
+            html = html.replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold text-purple-300 mt-4 mb-2">$1</h3>');
+            html = html.replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold text-purple-200 mt-6 mb-3">$1</h2>');
+            html = html.replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold text-white mt-6 mb-4">$1</h1>');
+
+            // Bold and italic
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white">$1</strong>');
+            html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+            // Code blocks
+            html = html.replace(/```(\w+)?\n([\s\S]+?)```/g, '<pre class="bg-gray-900 p-4 rounded-lg overflow-x-auto my-4"><code class="text-green-300">$2</code></pre>');
+            html = html.replace(/`([^`]+)`/g, '<code class="bg-gray-800 px-1 rounded text-green-300">$1</code>');
+
+            // Line breaks
+            html = html.replace(/\n\n/g, '</p><p class="my-3">');
+            html = html.replace(/\n/g, '<br>');
+
+            return `<p class="my-3">${html}</p>`;
+        }
+
+        // --- UI Helper Functions ---
+        function updateStatus(state, message) {
+            statusBadge.className = `status-badge status-${state}`;
+            statusText.textContent = message;
+
+            if (state === 'researching') {
+                statusIcon.innerHTML = '<span class="animate-pulse">&#9679;</span>';
+            } else if (state === 'complete') {
+                statusIcon.textContent = '✓';
+            } else if (state === 'error') {
+                statusIcon.textContent = '✕';
+            } else {
+                statusIcon.textContent = '●';
             }
-
-            finalResponseContainer.innerHTML = `<div class="whitespace-pre-wrap">${escapeHtml(finalResponse)}</div>`;
-            finalResponseActions.innerHTML = '';
-            finalResponseActions.appendChild(createActions('final', finalResponse));
-            finalResponseActions.classList.remove('hidden');
-
-            updateStatus('Process complete.');
         }
 
-        // --- UI & Utility Functions ---
-        function stopLoop() {
-            if (isRunning) { shouldStop = true; updateStatus('Stopping...'); }
+        function updateProgress(percent) {
+            progressContainer.classList.remove('hidden');
+            progressFill.style.width = `${percent}%`;
         }
 
-        function createActions(id, content) {
-            const container = document.createElement('div');
-            container.className = 'space-x-2';
-            const copyBtn = document.createElement('button');
-            copyBtn.className = 'btn btn-icon';
-            copyBtn.innerHTML = copyIcon;
-            copyBtn.title = 'Copy to clipboard';
-            copyBtn.onclick = () => copyToClipboard(content, copyBtn);
-            const downloadBtn = document.createElement('button');
-            downloadBtn.className = 'btn btn-icon';
-            downloadBtn.innerHTML = downloadIcon;
-            downloadBtn.title = 'Download as .txt file';
-            downloadBtn.onclick = () => downloadText(content, `${id}.txt`);
-            container.appendChild(copyBtn);
-            container.appendChild(downloadBtn);
-            return container;
+        function addThought(thought) {
+            thinkingContainer.classList.remove('hidden');
+            const thoughtEl = document.createElement('div');
+            thoughtEl.className = 'thought-bubble';
+            thoughtEl.textContent = thought;
+            thinkingLog.appendChild(thoughtEl);
+            thinkingLog.scrollTop = thinkingLog.scrollHeight;
         }
 
-        function addLogEntry(iteration, prompt, response, payload, isError = false) {
-            const id = `iteration-${iteration}`;
-            const logEntry = document.createElement('div');
-            logEntry.className = `p-4 bg-gray-900/50 rounded-lg text-sm ${isError ? 'border border-red-500/50' : ''}`;
-            const responseColor = isError ? 'text-red-400' : 'text-gray-300';
-            logEntry.innerHTML = `
-                <h3 class="font-semibold text-indigo-400 mb-2">Iteration ${iteration}</h3>
-                <div class="mb-3">
-                    <div class="flex justify-between items-center mb-1"><p class="font-medium text-gray-400">Sent Prompt:</p><div id="${id}-prompt-actions"></div></div>
-                    <p class="p-2 bg-gray-800 rounded text-gray-300 whitespace-pre-wrap">${escapeHtml(prompt)}</p>
-                </div>
-                <div class="mb-3">
-                    <div class="flex justify-between items-center mb-1"><p class="font-medium text-gray-400">Received Response:</p><div id="${id}-response-actions"></div></div>
-                    <div class="p-2 bg-gray-800 rounded ${responseColor} whitespace-pre-wrap">${escapeHtml(response)}</div>
-                </div>
-                <details class="mt-2">
-                    <summary class="cursor-pointer text-xs text-gray-500 hover:text-gray-300">Show API Payload</summary>
-                    <div class="mt-2">
-                        <div class="flex justify-between items-center mb-1"><p class="font-medium text-gray-400 text-xs">Request Payload:</p><div id="${id}-payload-actions"></div></div>
-                        <pre class="p-2 bg-black/50 rounded text-xs text-gray-300 whitespace-pre-wrap overflow-x-auto">${escapeHtml(payload)}</pre>
-                    </div>
-                </details>
-            `;
-            logContainer.appendChild(logEntry);
-            logEntry.querySelector(`#${id}-prompt-actions`).appendChild(createActions(`${id}-prompt`, prompt));
-            logEntry.querySelector(`#${id}-response-actions`).appendChild(createActions(`${id}-response`, response));
-            logEntry.querySelector(`#${id}-payload-actions`).appendChild(createActions(`${id}-payload`, payload));
-            logContainer.scrollTop = logContainer.scrollHeight;
+        function addSource(title, url = null) {
+            sourcesContainer.classList.remove('hidden');
+            const sourceEl = document.createElement('span');
+            sourceEl.className = 'source-tag';
+            if (url) {
+                sourceEl.innerHTML = `<a href="${escapeHtml(url)}" target="_blank" class="hover:underline">${escapeHtml(title)}</a>`;
+            } else {
+                sourceEl.textContent = title;
+            }
+            sourcesList.appendChild(sourceEl);
+        }
+
+        function resetResults() {
+            thinkingLog.innerHTML = '';
+            thinkingContainer.classList.add('hidden');
+            sourcesList.innerHTML = '';
+            sourcesContainer.classList.add('hidden');
+            resultContainer.innerHTML = '<div class="text-center py-8 text-gray-500"><div class="research-loader justify-center mb-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><p>Initializing Deep Research...</p></div>';
+            resultActions.classList.add('hidden');
+            progressContainer.classList.add('hidden');
+            progressFill.style.width = '0%';
+            apiDetails.classList.add('hidden');
+        }
+
+        function showApiPayload(data) {
+            apiDetails.classList.remove('hidden');
+            apiPayload.textContent = JSON.stringify(data, null, 2);
         }
 
         function updateUIState(running) {
-            isRunning = running;
             startBtn.disabled = running;
             stopBtn.disabled = !running;
-            testConnectionBtn.disabled = running;
             apiKeyEl.disabled = running;
-            document.querySelectorAll('#initial-prompt, #goal, #iterations, #model-select, #temperature, #max-tokens').forEach(el => el.disabled = running);
-            loader.classList.toggle('hidden', running);
-        }
-        
-        function updateStatus(text) { statusText.textContent = text; }
-        function escapeHtml(unsafe) { return unsafe.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
-
-        function copyToClipboard(text, button) {
-             try {
-                const textArea = document.createElement("textarea");
-                textArea.value = text;
-                textArea.style.position = "fixed";
-                document.body.appendChild(textArea);
-                textArea.focus();
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                const originalContent = button.innerHTML;
-                button.innerHTML = 'Copied!';
-                setTimeout(() => { button.innerHTML = originalContent; }, 2000);
-            } catch (err) { console.error('Fallback copy failed', err); }
+            promptTopicEl.disabled = running;
+            researchGoalEl.disabled = running;
+            agentSelect.disabled = running;
         }
 
-        function downloadText(text, filename) {
-            const a = document.createElement('a');
-            a.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
-            a.setAttribute('download', filename);
-            a.style.display = 'none';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+        function stopResearch() {
+            shouldStop = true;
+            if (pollInterval) {
+                clearInterval(pollInterval);
+            }
+            updateStatus('idle', 'Research stopped');
+            isRunning = false;
+            updateUIState(false);
+        }
+
+        function createCopyButton(text) {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-icon';
+            btn.title = 'Copy to clipboard';
+            btn.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>';
+            btn.onclick = () => {
+                navigator.clipboard.writeText(text).then(() => {
+                    btn.innerHTML = '✓';
+                    setTimeout(() => {
+                        btn.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>';
+                    }, 2000);
+                });
+            };
+            return btn;
+        }
+
+        function createDownloadButton(text) {
+            const btn = document.createElement('button');
+            btn.className = 'btn btn-icon';
+            btn.title = 'Download as markdown';
+            btn.innerHTML = '<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>';
+            btn.onclick = () => {
+                const blob = new Blob([text], { type: 'text/markdown' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'optimized-prompt.md';
+                a.click();
+                URL.revokeObjectURL(url);
+            };
+            return btn;
+        }
+
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
         }
 
         // --- Event Listeners ---
-        startBtn.addEventListener('click', startLoop);
-        stopBtn.addEventListener('click', stopLoop);
-        testConnectionBtn.addEventListener('click', testConnection);
-        temperatureSlider.addEventListener('input', (e) => temperatureValue.textContent = e.target.value);
+        startBtn.addEventListener('click', startResearch);
+        stopBtn.addEventListener('click', stopResearch);
     </script>
 </body>
 </html>
-
